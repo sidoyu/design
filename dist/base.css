@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from registry/ui/base.css — 손으로 편집하지 말 것. (sidoyu-design v0.20.1) */
+/* AUTO-GENERATED from registry/ui/base.css — 손으로 편집하지 말 것. (sidoyu-design v0.21.0) */
 /* sidoyu design system — base.css (소스. 소비처는 빌드가 버전 도장을 찍은 dist/base.css 를 복사한다)
  * 모양의 유일한 정본. 순수 CSS — Tailwind 소비처는 dist/tokens.css 다음에, 일반 CSS 소비처는 dist/tokens.vars.css 다음에 import 한다.
  * 레이어로 감싸지 않는다 — 일반 CSS 소비처에서는 보통의 선택자 우선순위로 동작한다(소비처의 레이어 밖 초기화에 지지 않는다).
@@ -128,8 +128,10 @@ input[type="range"] {
    (펼침 목록의 체크와 같은 방식). 그래서 브라우저 기본 막대로 되돌리는 블록을 두지 않는다.
    높이는 px 로 둔다 — 테두리 두 줄(1 + 3)의 합과 같아야 채움과 밑줄 사이가 벌어지지 않는다.
    값 없는 progress(끝을 모르는 진행)는 채움 없이 밑줄만 보이므로 쓰지 않는다 — 진행 중은 문구로 알린다(DESIGN §16-6).
-   엔진별 가상 요소는 한 규칙에 묶지 않는다(모르는 선택자가 하나라도 있으면 규칙 전체가 버려진다). */
-progress {
+   엔진별 가상 요소는 한 규칙에 묶지 않는다(모르는 선택자가 하나라도 있으면 규칙 전체가 버려진다).
+   측정 게이지 meter(v0.21.0)도 같은 모양이다 — 아래 meter 절. */
+progress,
+meter {
   -webkit-appearance: none;
   appearance: none;
   display: block;
@@ -158,17 +160,47 @@ progress::-moz-progress-bar {
   border-top: 3px solid currentColor;
   border-radius: 0;
 }
+/* 측정 게이지 = meter(v0.21.0) — 정해진 범위 안의 측정값(한도 사용량·전체 중 위치 등)은 meter, 일을 마쳐 가는 진행(100% = 완료)은 progress.
+   모양은 위 progress 와 같다(아래 1px 밑줄 + 위 3px 채움 · 색 = 둘레 글자색). 바깥 상자 규칙은 위 progress 규칙에 함께 있다.
+   Chromium·WebKit 의 값 가상 요소는 값 구간(최적·차선·나쁨)마다 이름이 달라 셋 모두 같은 모양으로 그린다 — low·high·optimum 을
+   주어도 브라우저 기본 녹색·노란색이 나오지 않는다. 임계 색은 그 구간이 아니라 클래스(sd-progress--error)가 정한다.
+   셋은 WebKit 계열 두 엔진이 모두 아는 이름이라 한 규칙에 묶는다(Firefox 는 따로 ::-moz-meter-bar).
+   렌더 관문(v0.21.0): Chromium 149·153 · Firefox 155 · WebKit 26.6 에서 값 0·50·90·100 의 채움 비율 · 강제 색상(Chromium·Firefox) ·
+   배경 없는 인쇄(Chromium PDF) 확인. 안쪽 요소의 위치(position)는 덮지 않는다 — Chromium 153 에서 static 으로 덮으면 채움이 두 배로 그려졌다. */
+meter::-webkit-meter-bar {
+  box-sizing: border-box;
+  height: 3px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+meter::-webkit-meter-optimum-value,
+meter::-webkit-meter-suboptimum-value,
+meter::-webkit-meter-even-less-good-value {
+  box-sizing: border-box;
+  background: transparent;
+  border-top: 3px solid currentColor;
+  border-radius: 0;
+}
+meter::-moz-meter-bar {
+  box-sizing: border-box;
+  background: transparent;
+  border-top: 3px solid currentColor;
+  border-radius: 0;
+}
 /* 높은 값이 경고인 게이지(예: 한도 사용량)가 소비처 기준(예: 90%)을 넘으면 밑줄과 채움을 오류 색으로 그린다 — 4px 선이므로
    상태색을 「선」에 쓰는 것이다(DESIGN §3 · v0.16.0 의 면 금지 예외는 v0.20.0 에서 없어졌다). 일을 마쳐 가는 진행(100% = 완료)과
-   순위·분포 같은 비교 값에는 쓰지 않는다. 색만 바꾸지 않는다 — 같은 줄에 수치를 함께 보인다(§1-4). */
-progress.sd-progress--error {
+   순위·분포 같은 비교 값에는 쓰지 않는다. 색만 바꾸지 않는다 — 같은 줄에 수치를 함께 보인다(§1-4).
+   측정 게이지(meter)에도 같은 이름을 붙인다(v0.21.0 — 이름은 progress 시절에서 왔지만 소비처가 쓰는 이름이라 그대로 둔다). */
+progress.sd-progress--error,
+meter.sd-progress--error {
   color: var(--color-error);
 }
 
 /* 이름을 담는 게이지(.sd-gauge, v0.18.0 · v0.20.0 밑줄형) — 위에 글자 줄(이름 · 수치), 아래에 밑줄 막대. 나란한 게이지를 좁은 줄에서 견줄 때 쓴다.
-   마크업 순서 = progress → 글자 줄(.sd-gauge-label: 이름 span · 공백 한 칸 · 수치 span, aria-hidden). 글자 줄은 order 로 위에 그린다 —
+   마크업 순서 = 막대(meter — 측정값 · v0.21.0 · 작업 진척이면 progress) → 글자 줄(.sd-gauge-label: 이름 span · 공백 한 칸 · 수치 span, aria-hidden). 글자 줄은 order 로 위에 그린다 —
    마크업 순서를 이렇게 두는 것은 임계 이상 수치를 형제 선택자(~)로 고르기 위해서다(:has() 없음).
-   화면낭독기 이름은 progress 의 aria-label 하나가 맡는다(대상·값·임박 여부·부가 일정까지 글로).
+   화면낭독기 이름은 막대의 aria-label 하나가 맡는다(대상·값·임박 여부·부가 일정까지 글로).
    글자 12/16 · 굵기 400(임계 이상 수치만 500) · 글자 줄과 막대 사이 2px.
    색은 정하지 않는다 — 글자 줄과 막대가 둘레 글자색을 함께 받는다. 곁에 두고 보는 보조 값이면 .sd-gauge 에 .sd-meta 를 함께 붙여
    글자와 막대를 ink-faint 로 둔다(DESIGN §6).
@@ -201,7 +233,8 @@ progress.sd-progress--error {
   font-variant-numeric: tabular-nums;
 }
 /* 임계 이상 = 막대에 sd-progress--error 를 붙이면 수치가 오류 색 + 굵기 500 이 된다(이름은 그대로) */
-.sd-gauge > progress.sd-progress--error ~ .sd-gauge-label > :last-child {
+.sd-gauge > progress.sd-progress--error ~ .sd-gauge-label > :last-child,
+.sd-gauge > meter.sd-progress--error ~ .sd-gauge-label > :last-child {
   color: var(--color-error);
   font-weight: 500;
 }
@@ -260,15 +293,18 @@ input[type="radio"]:focus-visible {
     0 0 0 7px var(--color-brand-hover);
 }
 
-/* ── 텍스트 링크 표준 — 얇은 브랜드 밑줄 */
+/* ── 텍스트 링크 표준 — 글자색 밑줄(v0.21.0 — 옛 네온 밑줄은 흰 바탕 1.36:1 이라 혼자서 링크를 알리지 못했다).
+ * 밑줄 색 = 글자색(currentColor)이라 글자 대비(4.5:1 이상)가 밑줄에도 그대로 따라온다. 두께 1px · 글자와 간격 3px.
+ * 네온은 혼자 표지가 되지 않는다 — 링크에서 네온은 키보드 포커스 링의 바깥 테에만 남는다(DESIGN §1-2).
+ * 클래스 이름 brand-underline 은 옛 모양에서 왔지만 소비처가 쓰는 이름이라 그대로 둔다(DESIGN §6). */
 .brand-underline,
 :where(.sd-prose a) {
   /* 글자색은 둘레를 따른다 — 일반 CSS 소비처에서 브라우저 기본 링크색(파랑·보라)이 나오지 않게(v0.7.0) */
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--color-brand);
+  text-decoration-color: currentColor;
   text-underline-offset: 3px;
-  text-decoration-thickness: from-font;
+  text-decoration-thickness: 1px;
 }
 
 /* 홀로 선 링크·작은 컨트롤의 터치 타깃 24×24(WCAG 2.5.8) · 손가락 기기에서는 누름 범위 44(v0.14.0 — 아래 「손가락 기기 누름 범위」) */
@@ -1071,7 +1107,8 @@ pre.sd-code > code {
   background: color-mix(in srgb, var(--color-ink) 90%, transparent);
 }
 
-/* ── 슬라이더(.sd-range, v0.7.0 — sidoyu.com .range-ink 를 옮김) — 트랙 = line 2px, 손잡이 = 잉크 사각.
+/* ── 슬라이더(.sd-range, v0.7.0 — sidoyu.com .range-ink 를 옮김) — 트랙 = ink-faint 2px(v0.21.0 — 옛 값 line 은 구획 전용 색이라
+ * 조작 범위를 알리지 못했다 · 흰 바탕 4.76:1), 손잡이 = 잉크 사각(길보다 손잡이가 먼저 읽힌다).
  * 링은 손잡이가 그린다. outline 은 투명으로 남긴다(강제 색상 모드) */
 .sd-range {
   -webkit-appearance: none;
@@ -1087,11 +1124,11 @@ pre.sd-code > code {
 }
 .sd-range::-webkit-slider-runnable-track {
   height: 2px;
-  background: var(--color-line);
+  background: var(--color-ink-faint);
 }
 .sd-range::-moz-range-track {
   height: 2px;
-  background: var(--color-line);
+  background: var(--color-ink-faint);
 }
 .sd-range::-webkit-slider-thumb {
   -webkit-appearance: none;

@@ -46,12 +46,12 @@
   font-weight: 600;
 }
 
-/* 본문 링크 = brand-underline 표준(base.css)과 동일 시각 */
+/* 본문 링크 = brand-underline 표준(base.css)과 동일 시각 — 글자색 1px 밑줄 · 간격 3px(v0.21.0) */
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
   font-weight: inherit;
-  text-decoration-color: var(--color-brand);
+  text-decoration-color: currentColor;
   text-underline-offset: 3px;
-  text-decoration-thickness: from-font;
+  text-decoration-thickness: 1px;
 }
 /* 본문 링크 포커스 링은 base.css 링 목록이 갖는다(.prose a — v0.6.1) */
 

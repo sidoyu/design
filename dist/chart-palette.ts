@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from tokens/tokens.json — 손으로 편집하지 말 것. (sidoyu-design v0.20.1)
+/* AUTO-GENERATED from tokens/tokens.json — 손으로 편집하지 말 것. (sidoyu-design v0.21.0)
  * 데이터 시각화 전용 팔레트. UI 색은 tokens.css의 시맨틱 토큰을 사용할 것. */
 export const FAMILY_COLORS: Record<string, string> = {
   "claude-fable": "#D97706",
@@ -13,6 +13,16 @@ export const FAMILY_COLORS: Record<string, string> = {
   "replicate": "#E11D48",
   "other": "#8A8A8A",
 };
+
+// Codex 세대 고정 색(v0.21.0) — 데이터의 Codex 세대를 버전 오름차순으로 세운 순번(0부터)으로 고른다(DESIGN §7).
+export const CODEX_GENERATION_COLORS: string[] = [
+  "#EA580C",
+  "#BD320F",
+  "#9C4F0D",
+  "#76230F",
+  "#562B0B",
+  "#3B1307",
+];
 
 export const HEATMAP_LEVELS: string[] = [
   "#EBEDF0",

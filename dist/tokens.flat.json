@@ -1,5 +1,5 @@
 {
-  "version": "0.20.1",
+  "version": "0.21.0",
   "tokens": {
     "color.brand": {
       "value": "#28FF35",
@@ -135,6 +135,30 @@
     },
     "chart.family.other": {
       "value": "#8A8A8A",
+      "type": "color"
+    },
+    "chart.codex-generation.gen-0": {
+      "value": "#EA580C",
+      "type": "color"
+    },
+    "chart.codex-generation.gen-1": {
+      "value": "#BD320F",
+      "type": "color"
+    },
+    "chart.codex-generation.gen-2": {
+      "value": "#9C4F0D",
+      "type": "color"
+    },
+    "chart.codex-generation.gen-3": {
+      "value": "#76230F",
+      "type": "color"
+    },
+    "chart.codex-generation.gen-4": {
+      "value": "#562B0B",
+      "type": "color"
+    },
+    "chart.codex-generation.gen-5": {
+      "value": "#3B1307",
       "type": "color"
     },
     "chart.heatmap.level-0": {

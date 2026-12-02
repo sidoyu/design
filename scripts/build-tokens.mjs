@@ -98,6 +98,11 @@ export const FAMILY_COLORS: Record<string, string> = {
 ${tsObj(tokens.chart.family)}
 };
 
+// Codex 세대 고정 색(v0.21.0) — 데이터의 Codex 세대를 버전 오름차순으로 세운 순번(0부터)으로 고른다(DESIGN §7).
+export const CODEX_GENERATION_COLORS: string[] = [
+${Object.entries(tokens.chart["codex-generation"]).filter(([, n]) => isToken(n) && n.$type === "color").map(([, n]) => `  "${n.$value}",`).join("\n")}
+];
+
 export const HEATMAP_LEVELS: string[] = [
 ${Object.entries(tokens.chart.heatmap).filter(([, n]) => isToken(n) && n.$type === "color").map(([, n]) => `  "${n.$value}",`).join("\n")}
 ];

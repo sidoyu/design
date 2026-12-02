@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from registry/ui/prose.css — 손으로 편집하지 말 것. (sidoyu-design v0.20.1) */
+/* AUTO-GENERATED from registry/ui/prose.css — 손으로 편집하지 말 것. (sidoyu-design v0.21.0) */
 /* sidoyu design system — prose.css
  * 긴 글(.prose) 영역 토큰 글루 — @tailwindcss/typography 플러그인을 쓰는 소비처 전용.
  * tokens.css·base.css 다음에 import 한다. 순수 CSS·비레이어 — typography 유틸리티(@layer)보다 항상 우선.
@@ -47,12 +47,12 @@
   font-weight: 600;
 }
 
-/* 본문 링크 = brand-underline 표준(base.css)과 동일 시각 */
+/* 본문 링크 = brand-underline 표준(base.css)과 동일 시각 — 글자색 1px 밑줄 · 간격 3px(v0.21.0) */
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
   font-weight: inherit;
-  text-decoration-color: var(--color-brand);
+  text-decoration-color: currentColor;
   text-underline-offset: 3px;
-  text-decoration-thickness: from-font;
+  text-decoration-thickness: 1px;
 }
 /* 본문 링크 포커스 링은 base.css 링 목록이 갖는다(.prose a — v0.6.1) */
 
