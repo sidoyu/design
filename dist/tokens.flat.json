@@ -1,5 +1,5 @@
 {
-  "version": "0.21.1",
+  "version": "0.22.0",
   "tokens": {
     "color.brand": {
       "value": "#28FF35",
@@ -204,6 +204,10 @@
     "chart.axis.tick": {
       "value": "rgba(0, 0, 0, 0.55)",
       "type": "color"
+    },
+    "chart.area.fill-opacity": {
+      "value": 0.3,
+      "type": "number"
     },
     "email.text": {
       "value": "#111111",

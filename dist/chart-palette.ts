@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from tokens/tokens.json — 손으로 편집하지 말 것. (sidoyu-design v0.21.1)
+/* AUTO-GENERATED from tokens/tokens.json — 손으로 편집하지 말 것. (sidoyu-design v0.22.0)
  * 데이터 시각화 전용 팔레트. UI 색은 tokens.css의 시맨틱 토큰을 사용할 것. */
 export const FAMILY_COLORS: Record<string, string> = {
   "claude-fable": "#D97706",
@@ -42,4 +42,9 @@ export const TOKEN_COMPOSITION: Record<string, string> = {
 export const CHART_AXIS = {
   grid: "rgba(0, 0, 0, 0.06)",
   tick: "rgba(0, 0, 0, 0.55)",
+} as const;
+
+// 영역 차트의 면(v0.22.0) — 면 = 범주색을 불투명도(알파) 이 값으로 한 번 적용 · 선은 범주색 그대로(DESIGN §7). 그라데이션 금지.
+export const CHART_AREA = {
+  fillOpacity: 0.3,
 } as const;

@@ -115,6 +115,11 @@ export const CHART_AXIS = {
   grid: "${tokens.chart.axis.grid.$value}",
   tick: "${tokens.chart.axis.tick.$value}",
 } as const;
+
+// 영역 차트의 면(v0.22.0) — 면 = 범주색을 불투명도(알파) 이 값으로 한 번 적용 · 선은 범주색 그대로(DESIGN §7). 그라데이션 금지.
+export const CHART_AREA = {
+  fillOpacity: ${tokens.chart.area["fill-opacity"].$value},
+} as const;
 `;
 
 // ── dist/tokens.flat.json (Figma 변수·타 플랫폼용 평면 맵)
