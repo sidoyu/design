@@ -46,8 +46,10 @@
   font-weight: 600;
 }
 
-/* 본문 링크 = brand-underline 표준(base.css)과 동일 시각 — 글자색 1px 밑줄 · 간격 3px(v0.21.0) */
+/* 본문 링크 = brand-underline 표준(base.css)과 동일 시각 — 글자색 1px 밑줄 · 간격 3px(v0.21.0)
+ * 글자색은 둘레를 따른다(v0.21.1) — 인용(ink-muted) 안 링크가 잉크로 튀지 않게. .sd-prose a 와 같다. */
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  color: inherit;
   font-weight: inherit;
   text-decoration-color: currentColor;
   text-underline-offset: 3px;
