@@ -1279,7 +1279,8 @@ figure > figcaption.sd-meta {
  * 호버·키보드 포커스 때 바로 뜬다(지연·움직임 없음). 단추 아래 가장자리에 붙여 포인터를 툴팁 위로 옮겨도 유지된다(WCAG 1.4.13).
  * Esc 로 숨김 = 소비처 스크립트가 data-sd-tip-off 를 달고, 포인터가 떠나거나 포커스를 잃으면 뗀다.
  * 펼침을 연 단추(aria-expanded="true" — 메뉴·설명 상자·펼침 목록)는 툴팁을 보이지 않는다(열린 상자와 겹친다).
- * 기본 = 단추 가운데 · data-sd-tip="start|end" = 왼쪽·오른쪽 끝 맞춤(화면 가장자리 단추). 겹침 순서 20(건너뛰기 링크와 같다) */
+ * 기본 = 단추 아래 가운데 · data-sd-tip 낱말(공백으로 조합) = start·end(왼쪽·오른쪽 끝 맞춤 — 화면 가장자리 단추) · up(단추 위 — 화면 아래 고정 줄의 단추).
+ * 겹침 순서 20(건너뛰기 링크와 같다) */
 @media (hover: hover) and (pointer: fine) {
   :where(.sd-btn--icon[aria-label]) {
     position: relative;
@@ -1305,14 +1306,18 @@ figure > figcaption.sd-meta {
   .sd-btn--icon[aria-label][data-sd-keys]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"])::after {
     content: attr(aria-label) "  " attr(data-sd-keys);
   }
-  .sd-btn--icon[aria-label][data-sd-tip="start"]::after {
+  .sd-btn--icon[aria-label][data-sd-tip~="start"]::after {
     left: 0;
     transform: none;
   }
-  .sd-btn--icon[aria-label][data-sd-tip="end"]::after {
+  .sd-btn--icon[aria-label][data-sd-tip~="end"]::after {
     left: auto;
     right: 0;
     transform: none;
+  }
+  .sd-btn--icon[aria-label][data-sd-tip~="up"]::after {
+    top: auto;
+    bottom: 100%;
   }
 }
 
