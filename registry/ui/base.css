@@ -275,7 +275,6 @@ mark[aria-current="true"] *::selection {
 .sd-btn:focus-visible,
 .sd-field:focus-visible,
 .sd-tab:focus-visible,
-.sd-seg:focus-visible,
 .sd-list-item:focus-visible,
 .sd-details > summary:focus-visible,
 .sd-block-link:focus-visible,
@@ -834,7 +833,7 @@ select.sd-field {
   :where(.sd-table--stack > tbody > tr :is(a, button, input, select, textarea, summary, label, [tabindex]):not(.sd-row-link)) {
     position: relative;
   }
-  .sd-table--stack > tbody > tr :is(.sd-btn, .sd-seg):is(:disabled, [aria-disabled="true"]) {
+  .sd-table--stack > tbody > tr .sd-btn:is(:disabled, [aria-disabled="true"]) {
     pointer-events: auto;
     cursor: default;
   }
@@ -990,10 +989,9 @@ pre.sd-code > code {
   transform: rotate(45deg);
 }
 
-/* ── 탭(.sd-tabs·.sd-tab) — 밑줄 = 「지금 보는 곳」(같은 화면의 내용 구획 aria-selected · 이동 링크 줄 aria-current).
- * 선택 = 잉크 2px 밑줄 + 굵게(브랜드로 선택을 표시하지 않는다).
- * v0.24.0: 값 선택(aria-pressed)은 이 모양을 쓰지 않는다 — 아래 값 선택 줄(.sd-segs·.sd-seg). .sd-tab 에 aria-pressed 를 달면
- * 선택 표시가 나타나지 않는다(뜻이 다른 조작이 탭처럼 보이지 않게 — DESIGN §6 「탭」·「값 선택 줄」) */
+/* ── 탭·값 선택 줄(.sd-tabs·.sd-tab) — 같은 밑줄 모양, 계약이 다르다(DESIGN §6 「탭」·「값 선택 줄」).
+ * 밑줄 = 「지금 보는 것」: 같은 화면의 내용 구획(aria-selected) · 이동 링크 줄(aria-current) · 같은 내용의 보기·정렬·모드(aria-pressed).
+ * 선택 = 잉크 2px 밑줄 + 굵게(브랜드로 선택을 표시하지 않는다). 저장되어 남는 기록은 이 모양을 쓰지 않는다 — 라디오 묶음(v0.24.0) */
 .sd-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1012,66 +1010,12 @@ pre.sd-code > code {
   cursor: pointer;
 }
 .sd-tab[aria-selected="true"],
+.sd-tab[aria-pressed="true"],
 .sd-tab[aria-current]:not([aria-current="false"]) {
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--color-ink);
   color: var(--color-ink);
   font-weight: 500;
-}
-
-/* ── 값 선택 줄(.sd-segs·.sd-seg, v0.24.0) — 같은 내용의 보기·정렬·모드를 고르는 단추 묶음(aria-pressed).
- * 모양 = 옅은 면(ghost 단추와 같은 surface-subtle) 칸 · 칸 사이 4px · 높이 40(md 단추와 같다).
- * 선택 = 글자 앞 잉크 체크 + 굵게 + 잉크 글자 — 값 선택 펼침 목록(.sd-picker)과 같은 표시다. 고르지 않은 칸도 체크 자리를
- * 비워 둔다(고를 때 칸 폭이 흔들리지 않게). 잉크 면을 쓰지 않는다(잉크 면 = 실행 단추 solid).
- * 체크는 테두리로 그린다(강제 색상 모드·배경 없는 인쇄에서도 남는다). 투명 1px 테두리 = 강제 색상 모드에서 칸 경계(단추와 같다).
- * 칸 이름이 길어 한 줄에 들어가지 않으면 줄바꿈되어 접힌다 — 접히지 않아야 하는 자리는 select.sd-field·.sd-picker 를 쓴다(DESIGN §6) */
-.sd-segs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.sd-seg {
-  all: unset;
-  box-sizing: border-box;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 0.75rem 0 2rem;
-  border: 1px solid transparent;
-  background: var(--color-surface-subtle);
-  color: var(--color-ink-muted);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 150ms;
-}
-@media (hover: hover) {
-  .sd-seg:not([aria-pressed="true"]):hover {
-    background: var(--color-brand-hover);
-  }
-}
-.sd-seg[aria-pressed="true"] {
-  color: var(--color-ink);
-  font-weight: 500;
-}
-.sd-seg[aria-pressed="true"]::before {
-  content: "";
-  position: absolute;
-  left: 0.8125rem;
-  top: 50%;
-  width: 0.3125rem;
-  height: 0.6875rem;
-  margin-top: -0.4375rem;
-  border-right: 2px solid var(--color-ink);
-  border-bottom: 2px solid var(--color-ink);
-  transform: rotate(45deg);
-}
-.sd-seg:disabled,
-.sd-seg[aria-disabled="true"] {
-  opacity: 0.4;
-  pointer-events: none;
 }
 
 /* ── 라디오 묶음(fieldset.sd-fieldset, v0.24.0) — 값·기록 하나를 고르는 라디오의 보이는 묶음 이름 틀.

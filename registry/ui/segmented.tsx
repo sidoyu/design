@@ -5,10 +5,10 @@ import { useId } from "react";
 import { cx } from "./cx";
 
 /**
- * 값 선택 줄 — 같은 내용의 보기·정렬·모드 하나를 고르는 단추 묶음(모양 = base.css .sd-segs·.sd-seg). v0.6.0 신설 · v0.24.0 모양 분리.
- * 선택 = 글자 앞 잉크 체크 + 굵게(값 선택 펼침 목록 .sd-picker 와 같은 표시 · 탭 밑줄과 모양이 다르다). 토글 버튼(aria-pressed) 묶음이라 Tab·Enter·Space 로 조작한다.
- * 쓰지 않는 곳(DESIGN §6 「하려는 일로 찾기」): 저장되는 기록·설정 = 라디오 묶음(fieldset.sd-fieldset) · 켜고 끄기 = 체크박스 ·
- * 다른 주소로 이동 = 링크 · 같은 화면의 내용 구획 = 탭(role="tablist" + 방향키, 호출부 소유).
+ * 값 선택 줄 — 같은 내용의 보기·정렬·모드 하나를 고르는 단추 묶음(모양 = base.css .sd-tabs·.sd-tab, 탭과 같은 밑줄). v0.6.0 신설.
+ * 선택 = 잉크 2px 밑줄 + 굵게(브랜드로 선택을 표시하지 않는다). 토글 버튼(aria-pressed) 묶음이라 Tab·Enter·Space 로 조작하고 방향키를 만들지 않는다.
+ * 쓰지 않는 곳(DESIGN §6 「하려는 일로 찾기」): 저장되어 남는 기록·설정 = 라디오 묶음(fieldset.sd-fieldset) · 켜고 끄기 = 체크박스 ·
+ * 다른 주소로 이동 = 링크 · 같은 화면의 내용 구획 = 탭(role="tablist" + 방향키, 호출부 소유 — 모양은 같고 계약이 다르다).
  * 그룹 라벨 필수. hideLabel(화면에서만 숨김 · 화면낭독기에는 읽힌다)은 선택지 글자나 바로 앞 보이는 제목만으로 무엇을 고르는지 말할 수 있을 때만 쓰고,
  * 같은 화면에서 같은 낱말이 다른 역할(거르기와 기록 등)로 나오면 쓰지 않는다(v0.24.0).
  * 선택지는 7개 상한(5개를 넘거나 한 줄에 들어가지 않으면 select.sd-field·.sd-picker 를 먼저 검토한다).
@@ -29,9 +29,9 @@ export function Segmented<T extends string>({ label, hideLabel = false, value, o
       <p id={labelId} className={hideLabel ? "sd-vh" : "sd-label"}>
         {label}
       </p>
-      <div role="group" aria-labelledby={labelId} className={cx("sd-segs", !hideLabel && "mt-1")}>
+      <div role="group" aria-labelledby={labelId} className={cx("sd-tabs", !hideLabel && "mt-1")}>
         {options.map((o) => (
-          <button key={o.value} type="button" className="sd-seg" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          <button key={o.value} type="button" className="sd-tab" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
             {o.label}
           </button>
         ))}
