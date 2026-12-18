@@ -1037,6 +1037,8 @@ pre.sd-code > code {
   margin-block: 0.25rem;
   position-area: bottom span-right;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  /* 위아래 어느 쪽에도 다 들어가지 않으면 더 넓은 쪽에 놓는다(아래 높이 상한과 함께 — 세 엔진 실측 v0.24.0) */
+  position-try-order: most-height;
 }
 @supports not (position-area: bottom) {
   .sd-menu,
@@ -1053,6 +1055,17 @@ pre.sd-code > code {
   white-space: nowrap;
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+/* 낮은 화면: 위아래 어느 쪽에도 자리가 모자라면 놓인 칸(트리거 위 또는 아래) 높이에서 바깥 여백을 뺀 만큼으로 줄이고 안에서 스크롤한다
+ * (마지막 항목까지 닿게). 앵커 위치를 모르는 브라우저에서는 화면 높이 기준 */
+.sd-menu {
+  max-height: calc(100% - 0.5rem);
+  overflow-y: auto;
+}
+@supports not (position-area: bottom) {
+  .sd-menu {
+    max-height: calc(100dvh - 1rem);
+  }
 }
 .sd-menu > hr {
   margin: 0.25rem 0;
@@ -1134,6 +1147,7 @@ fieldset.sd-fieldset > .sd-check {
   flex-wrap: wrap;
   align-items: center;
   column-gap: 0.75rem;
+  row-gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1205,7 +1219,11 @@ fieldset.sd-fieldset > .sd-check {
   border-top: 1px solid var(--color-line);
 }
 .sd-details--text > summary {
+  /* 머리줄이 여러 줄로 꺾여도 표지는 첫 줄에(baseline) · 위아래 10 = 한 줄일 때 44(10 + 24 + 10) */
+  align-items: baseline;
   min-height: 2.75rem;
+  padding-block: 0.625rem;
+  box-sizing: border-box;
   gap: 0.5rem;
   font-size: 1rem;
   line-height: 1.5rem;
@@ -1223,6 +1241,11 @@ fieldset.sd-fieldset > .sd-check {
  * 그림은 열 폭을 넘으면 줄이고 작은 그림은 키우지 않는다(원래 비율). 긴 글(.sd-prose) 안에서는 클래스 없이 같은 모양이다(아래 긴 글 절) */
 figure > figcaption.sd-meta {
   margin-top: 0.5rem;
+}
+:where(figure:has(> figcaption.sd-meta)) > :where(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 /* ── 읽기판 — <dl> 라벨:값. 행 아래 line 1px. 폭이 모자라면 값이 라벨 아래로 내려간다(flex-wrap — 컨테이너 쿼리 없이) */
@@ -1278,7 +1301,7 @@ figure > figcaption.sd-meta {
  * 새 요소 없이 단추의 ::after 가 aria-label 을 그대로 그린다 — 이름이 한 곳에만 있다(title 을 함께 달지 않는다).
  * 포인터가 정밀한 기기에서만(손가락 기기의 ::after 는 위 누름 범위가 쓴다 — 미디어 조건이 겹치지 않는다).
  * 호버·키보드 포커스 때 바로 뜬다(지연·움직임 없음). 단추 아래 가장자리에 붙여 포인터를 툴팁 위로 옮겨도 유지된다(WCAG 1.4.13).
- * Esc 로 숨김 = 소비처 스크립트가 data-sd-tip-off 를 달고, 포인터가 떠나거나 포커스를 잃으면 뗀다.
+ * Esc 로 숨김 = 소비처 스크립트가 보이는 툴팁의 단추(포커스한 단추 · 포인터를 올린 단추)에 data-sd-tip-off 를 달고, 포인터가 떠나거나 포커스를 잃으면 뗀다.
  * 펼침을 연 단추(aria-expanded="true" — 메뉴·설명 상자·펼침 목록)는 툴팁을 보이지 않는다(열린 상자와 겹친다).
  * 기본 = 단추 아래 가운데 · data-sd-tip 낱말(공백으로 조합) = start·end(왼쪽·오른쪽 끝 맞춤 — 화면 가장자리 단추) · up(단추 위 — 화면 아래 고정 줄의 단추).
  * 겹침 순서 20(건너뛰기 링크와 같다) */
@@ -1286,7 +1309,8 @@ figure > figcaption.sd-meta {
   :where(.sd-btn--icon[aria-label]) {
     position: relative;
   }
-  .sd-btn--icon[aria-label]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"])::after {
+  /* 보이는 조건은 :where 로 우선순위 0 — 아래 자리 낱말(start·end·up) 규칙이 언제나 이긴다(4b 리뷰 · 실측) */
+  :where(.sd-btn--icon[aria-label]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"]))::after {
     content: attr(aria-label);
     position: absolute;
     top: 100%;
@@ -1304,7 +1328,7 @@ figure > figcaption.sd-meta {
     transform: translateX(-50%);
     pointer-events: auto;
   }
-  .sd-btn--icon[aria-label][data-sd-keys]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"])::after {
+  :where(.sd-btn--icon[aria-label][data-sd-keys]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"]))::after {
     content: attr(aria-label) "  " attr(data-sd-keys);
   }
   .sd-btn--icon[aria-label][data-sd-tip~="start"]::after {
@@ -1355,6 +1379,10 @@ figure > figcaption.sd-meta {
   }
   .sd-check {
     min-height: 2.75rem;
+  }
+  /* 이동 경로가 두 줄로 꺾이면 위아래 링크의 넓힌 범위(44)가 겹치지 않게 줄 사이 20(v0.24.0) */
+  .sd-crumbs {
+    row-gap: 1.25rem;
   }
 }
 
