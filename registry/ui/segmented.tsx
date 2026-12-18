@@ -1,14 +1,17 @@
-// sidoyu-design v0.23.0 — 모양 정본 = base.css 의 sd-* 클래스 (이 줄은 빌드가 갱신)
+// sidoyu-design v0.24.0 — 모양 정본 = base.css 의 sd-* 클래스 (이 줄은 빌드가 갱신)
 "use client";
 
 import { useId } from "react";
 import { cx } from "./cx";
 
 /**
- * 택일 버튼 줄 — 값 선택(모양 = base.css .sd-tabs·.sd-tab, 탭과 같은 모양). v0.6.0 신설(sidoyu.com 실험 공통 조작물 승격).
- * 선택 = 잉크 2px 밑줄 + 굵게(브랜드로 선택을 표시하지 않는다). 토글 버튼(aria-pressed) 묶음이라 Tab·Enter·Space 로 조작한다.
- * 그룹 라벨 필수 — 앞 제목이 맥락을 주는 자리에서만 hideLabel 로 화면에서 숨긴다(화면낭독기에는 읽힌다).
- * 선택지는 7개 상한(5개를 넘으면 select.sd-field 를 먼저 검토한다). 내용 전환(탭)은 이 부품이 아니라 role="tablist" + 방향키를 호출부가 소유한다.
+ * 값 선택 줄 — 같은 내용의 보기·정렬·모드 하나를 고르는 단추 묶음(모양 = base.css .sd-segs·.sd-seg). v0.6.0 신설 · v0.24.0 모양 분리.
+ * 선택 = 글자 앞 잉크 체크 + 굵게(값 선택 펼침 목록 .sd-picker 와 같은 표시 · 탭 밑줄과 모양이 다르다). 토글 버튼(aria-pressed) 묶음이라 Tab·Enter·Space 로 조작한다.
+ * 쓰지 않는 곳(DESIGN §6 「하려는 일로 찾기」): 저장되는 기록·설정 = 라디오 묶음(fieldset.sd-fieldset) · 켜고 끄기 = 체크박스 ·
+ * 다른 주소로 이동 = 링크 · 같은 화면의 내용 구획 = 탭(role="tablist" + 방향키, 호출부 소유).
+ * 그룹 라벨 필수. hideLabel(화면에서만 숨김 · 화면낭독기에는 읽힌다)은 선택지 글자나 바로 앞 보이는 제목만으로 무엇을 고르는지 말할 수 있을 때만 쓰고,
+ * 같은 화면에서 같은 낱말이 다른 역할(거르기와 기록 등)로 나오면 쓰지 않는다(v0.24.0).
+ * 선택지는 7개 상한(5개를 넘거나 한 줄에 들어가지 않으면 select.sd-field·.sd-picker 를 먼저 검토한다).
  */
 type SegmentedProps<T extends string> = {
   label: string;
@@ -26,9 +29,9 @@ export function Segmented<T extends string>({ label, hideLabel = false, value, o
       <p id={labelId} className={hideLabel ? "sd-vh" : "sd-label"}>
         {label}
       </p>
-      <div role="group" aria-labelledby={labelId} className={cx("sd-tabs", !hideLabel && "mt-1")}>
+      <div role="group" aria-labelledby={labelId} className={cx("sd-segs", !hideLabel && "mt-1")}>
         {options.map((o) => (
-          <button key={o.value} type="button" className="sd-tab" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          <button key={o.value} type="button" className="sd-seg" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
             {o.label}
           </button>
         ))}

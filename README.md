@@ -19,6 +19,7 @@ dist/                     ← 소비처는 이 폴더에서 복사 (첫 줄 버�
 registry/ui/              ← base.css·prose.css 소스 + React 껍데기 9종 (PageShell·BackLink·Card·Button·Input·Textarea·Badge·Segmented·TableWrap)
 scripts/design-check.sh   ← 금지 패턴 검사 소스 (소비처는 dist/ 사본을 복사)
 docs/DESIGN.md            ← 전체 스펙 (단일 권위 문서)
+docs/COVERAGE.md          ← 보편 UI 87칸 대응표 (어떤 UI 가 필요하면 여기서 먼저 찾는다 · v0.24.0)
 ```
 
 ## 사용
@@ -43,5 +44,6 @@ Tailwind 소비처는 `@import "./design/base.css" layer(components);`, 일반 C
 5. 시맨틱 토큰 우선 — raw hex·임의 투명도 금지. 라운딩·그림자·박스 없음(직각·플랫, 구획은 수평선·여백)
 6. 차트 팔레트는 UI와 격리 (판독성 우선 · 차트에 UI 상태색도 금지)
 7. 과토큰화 회피 — 간격은 Tailwind 기본 스케일, 페이지 표준은 PageShell이 강제
+8. 보편 UI 는 익숙한 뜻과 조작대로 지원하고, 뜻이 다른 부품으로 대신하지 않는다 — 없으면 가이드와 대응표를 먼저 고친다(v0.24.0)
 
 MIT © 2026 Dongyun Shin (sidoyu)
