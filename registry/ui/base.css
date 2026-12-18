@@ -114,6 +114,33 @@ input[type="range"] {
   input[type="checkbox"]:disabled {
     opacity: 0.4;
   }
+  /* 스위치(v0.24.0, DESIGN §6 폼 컨트롤) = role="switch" 를 단 체크박스 — 켜고 끄며 바로 적용하는 기능·모드 하나.
+   * 직각 트랙 36×20(잉크 2px 테) + 사각 손잡이 12×12(테와 2px 띄움 — 틈이 없으면 켬·끔이 같은 그림이 된다).
+   * 끔 = 흰 트랙 + 왼쪽 잉크 손잡이 · 켬 = 잉크 트랙 + 오른쪽 흰 손잡이(체크박스의 「잉크 면 + 흰 표시」와 같은 문법).
+   * 손잡이는 움직이지 않고 그 순간 옮긴다(DESIGN §8). 상태는 checked 하나(aria-checked 를 쓰지 않는다).
+   * 강제 색상 모드·인쇄에서는 이 블록 밖이라 브라우저 기본 체크박스가 그린다(위 체크박스와 같은 이유) */
+  input[type="checkbox"][role="switch"] {
+    width: 2.25rem;
+    height: 1.25rem;
+    place-content: center start;
+    padding: 0 0.125rem;
+  }
+  input[type="checkbox"][role="switch"]::before,
+  input[type="checkbox"][role="switch"]:checked::before {
+    display: block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: 0;
+    border: 0;
+    background: var(--color-ink);
+    transform: none;
+  }
+  input[type="checkbox"][role="switch"]:checked {
+    place-content: center end;
+  }
+  input[type="checkbox"][role="switch"]:checked::before {
+    background: var(--color-surface);
+  }
 }
 
 /* 진행 막대 = 밑줄 막대(v0.20.0 — v0.16.0 의 10px 네모 막대와 v0.18.0 의 24px 이름 게이지를 이 모양 하나로 바꾼다).
@@ -542,6 +569,13 @@ input[type="radio"]:focus-visible {
 .sd-field::placeholder {
   color: var(--color-ink-faint);
 }
+/* 날짜·시간 칸(v0.24.0) — 브라우저 달력·시간 칸은 안쪽 편집 칸이 줄 높이보다 커서 한 줄 칸보다 높아진다(실측 Chromium 42 · WebKit 44 · Firefox 40).
+   높이를 한 줄 칸과 같은 2.5rem 으로 못 박는다(같은 줄의 버튼·한 줄 칸과 맞춘다 — DESIGN §6 「날짜·시간·숫자·제안」) */
+input.sd-field:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding-block: 0;
+}
 textarea.sd-field {
   /* 여러 줄 입력칸은 높이를 버튼에 맞출 일이 없어 위아래 여백 8px 를 유지한다 */
   padding-block: 0.5rem;
@@ -954,7 +988,9 @@ pre.sd-code > code {
  * 항목 = .sd-list-item 단추 + aria-pressed(값 하나를 고르는 단추 묶음 — Segmented 와 같은 계약 · 방향키 없음).
  * 선택 = 글자 앞 잉크 체크 + 굵게. 좌측선을 쓰지 않는다(작은 상자 안에서 스크롤 막대처럼 보였다 — 2026-11-02 실측).
  * 체크는 테두리로 그린다(강제 색상 모드에서 시스템 색으로 남는다). 글자 「✓」를 넣지 않는다(항목 글자 = 값 이름) */
-.sd-picker {
+.sd-picker,
+.sd-menu,
+.sd-toggletip {
   box-sizing: border-box;
   inset: auto;
   margin: 0;
@@ -987,6 +1023,56 @@ pre.sd-code > code {
   border-right: 2px solid var(--color-ink);
   border-bottom: 2px solid var(--color-ink);
   transform: rotate(45deg);
+}
+
+/* ── 동작 메뉴(.sd-menu, v0.24.0) — ⋯ 단추를 누르면 펼쳐지는 동작 목록(복사·이름 바꾸기·삭제 등). 누르면 일이 일어난다.
+ * 그릇 = 값 선택 펼침 목록과 같은 상자(위 묶음 선언). 항목 = .sd-list-item 단추(주소로 가는 항목은 <a>) · 높이 40 · 14px · 한 줄.
+ * 선택·켜짐 표시가 없으므로 체크 자리를 두지 않는다(좌우 12). 묶음 사이 = <hr>(line 1px).
+ * 역할 = role="group" + aria-label(role="menu" 를 쓰지 않는다 — 방향키 계약 없이 Tab 으로 오간다, .sd-picker 와 같다 · DESIGN §6).
+ * 위치 = 여는 단추 바로 아래(네이티브 popovertarget 의 앵커 + CSS 앵커 위치) · 자리가 없으면 위·반대쪽으로 뒤집는다.
+ * 앵커 위치를 모르는 브라우저에서는 화면 가운데에 띄운다(아래 @supports) */
+.sd-menu,
+.sd-toggletip {
+  margin-block: 0.25rem;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+@supports not (position-area: bottom) {
+  .sd-menu,
+  .sd-toggletip {
+    inset: 0;
+    margin: auto;
+  }
+}
+.sd-menu .sd-list-item {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.sd-menu > hr {
+  margin: 0.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+.sd-menu .sd-list-item:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── 설명 상자(.sd-toggletip, v0.24.0) — 누르면 여는 짧은 설명(낱말·수치의 뜻 · 쓸 수 없는 이유). 글과 링크 하나까지.
+ * 그릇 = 위 묶음 선언 + 안쪽 12 · 14/20 · 폭 상한 20rem(좁은 화면은 화면 폭 − 16) · 줄바꿈한다(낱말 단위).
+ * 열어도 포커스는 여는 단추에 남는다(네이티브 popover). 호버로 열지 않는다 */
+.sd-toggletip {
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* ── 탭·값 선택 줄(.sd-tabs·.sd-tab) — 같은 밑줄 모양, 계약이 다르다(DESIGN §6 「탭」·「값 선택 줄」).
@@ -1038,6 +1124,106 @@ fieldset.sd-fieldset > .sd-check {
   width: fit-content;
 }
 
+/* ── 이동 경로(.sd-crumbs, v0.24.0) — <nav aria-label="이동 경로"><ol class="sd-crumbs sd-meta"><li><a class="brand-underline sd-target">…
+ * 첫 화면에서 시작해 지금 페이지의 부모에서 끝난다(지금 페이지는 넣지 않는다 — 제목이 바로 아래에 있다).
+ * 구분 = 「/」(낭독하지 않는다 · 「›」는 접이식 표지라 쓰지 않는다) · 좁은 화면에서 줄을 바꾼다(접지 않는다).
+ * 링크의 최소 폭 24 는 풀어 둔다(「홈」 같은 짧은 링크 뒤에 빈 간격이 생긴다) — 링크 사이가 24 이상 떨어져 WCAG 2.5.8 간격 예외를 채운다 */
+.sd-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sd-crumbs > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sd-crumbs .sd-target {
+  min-width: 0;
+}
+.sd-crumbs > li + li::before {
+  content: "/" / "";
+  color: var(--color-ink-faint);
+}
+
+/* ── 숫자 배지(.sd-count, v0.24.0) — 확인할 것(안 읽은 것·기다리는 것·실패한 것)의 수. 이름 바로 뒤에 둔다.
+ * 잉크 면 + 흰 숫자 · 높이 16 · 최소 폭 16 · 12px · 500 · 고정폭 숫자 · 직각. 0 이면 숨기고 100 이상은 「99+」(소비처).
+ * 배지는 aria-hidden 이고 수는 단추·링크 이름에 넣는다. 강제 색상 모드는 면을 지우므로 투명 테두리가 상자를 남기고,
+ * 배경 없는 인쇄에서는 흰 숫자가 사라지므로 잉크 테두리 + 잉크 숫자로 바꾼다(아래 인쇄 절) */
+.sd-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.25rem;
+  border: 1px solid transparent;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+/* ── 스켈레톤(.sd-skeleton, v0.24.0) — 불러오는 동안 내용 자리를 잡는 막대. surface-subtle 면 · 직각 · 맥박(불투명도 1 → 0.5, 2초).
+ * 크기는 배치라 소비처 몫(기본 높이 16). aria-hidden 으로 두고 낭독은 진행 문구(role="status")가 맡는다(DESIGN §6 진행 표시).
+ * 모션 줄이기 설정에서는 멈춘다(DESIGN §8 — Tailwind animate-pulse 를 직접 쓰던 소비처도 이 클래스로 옮긴다) */
+.sd-skeleton {
+  display: block;
+  height: 1rem;
+  background: var(--color-surface-subtle);
+  animation: sd-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes sd-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-skeleton {
+    animation: none;
+  }
+}
+
+/* ── 본문용 접이식(.sd-details--text, v0.24.0) — 자주 묻는 질문·부가 설명처럼 본문 안에서 펼치는 항목. .sd-details 에 함께 붙인다.
+ * 좌측선 대신 수평선(항목 아래 line 1px · 연달아 놓인 첫 항목은 위에도) · 머리 16/24 · 500 · 잉크 · 최소 높이 44.
+ * 표지 ›·⌄ 는 그대로 앞에 둔다. 여러 항목을 함께 펼칠 수 있다(name 으로 하나만 열리게 묶지 않는다) */
+.sd-details.sd-details--text {
+  border-left: 0;
+  padding-left: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.sd-details--text:not(.sd-details--text + .sd-details--text) {
+  border-top: 1px solid var(--color-line);
+}
+.sd-details--text > summary {
+  min-height: 2.75rem;
+  gap: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.sd-details--text > summary::before {
+  width: 1rem;
+}
+.sd-details--text[open] {
+  padding-bottom: 0.75rem;
+}
+
+/* ── 그림·캡션(v0.24.0) — <figure><img alt width height><figcaption class="sd-meta">. 캡션은 그림 아래 8px.
+ * 그림은 열 폭을 넘으면 줄이고 작은 그림은 키우지 않는다(원래 비율). 긴 글(.sd-prose) 안에서는 클래스 없이 같은 모양이다(아래 긴 글 절) */
+figure > figcaption.sd-meta {
+  margin-top: 0.5rem;
+}
+
 /* ── 읽기판 — <dl> 라벨:값. 행 아래 line 1px. 폭이 모자라면 값이 라벨 아래로 내려간다(flex-wrap — 컨테이너 쿼리 없이) */
 .sd-readout {
   margin: 0;
@@ -1085,6 +1271,49 @@ fieldset.sd-fieldset > .sd-check {
 .sd-btn--plain:active,
 .sd-btn--plain:focus-visible {
   background: var(--color-brand-hover);
+}
+
+/* ── 툴팁(v0.24.0, DESIGN §6 「툴팁」) — 아이콘 단추의 이름(aria-label)과 단축키(data-sd-keys)를 포인터 기기에서 보인다.
+ * 새 요소 없이 단추의 ::after 가 aria-label 을 그대로 그린다 — 이름이 한 곳에만 있다(title 을 함께 달지 않는다).
+ * 포인터가 정밀한 기기에서만(손가락 기기의 ::after 는 위 누름 범위가 쓴다 — 미디어 조건이 겹치지 않는다).
+ * 호버·키보드 포커스 때 바로 뜬다(지연·움직임 없음). 단추 아래 가장자리에 붙여 포인터를 툴팁 위로 옮겨도 유지된다(WCAG 1.4.13).
+ * Esc 로 숨김 = 소비처 스크립트가 data-sd-tip-off 를 달고, 포인터가 떠나거나 포커스를 잃으면 뗀다.
+ * 펼침을 연 단추(aria-expanded="true" — 메뉴·설명 상자·펼침 목록)는 툴팁을 보이지 않는다(열린 상자와 겹친다).
+ * 기본 = 단추 가운데 · data-sd-tip="start|end" = 왼쪽·오른쪽 끝 맞춤(화면 가장자리 단추). 겹침 순서 20(건너뛰기 링크와 같다) */
+@media (hover: hover) and (pointer: fine) {
+  :where(.sd-btn--icon[aria-label]) {
+    position: relative;
+  }
+  .sd-btn--icon[aria-label]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"])::after {
+    content: attr(aria-label);
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 20;
+    box-sizing: border-box;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 400;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+  .sd-btn--icon[aria-label][data-sd-keys]:is(:hover, :focus-visible):not([data-sd-tip-off], [aria-expanded="true"])::after {
+    content: attr(aria-label) "  " attr(data-sd-keys);
+  }
+  .sd-btn--icon[aria-label][data-sd-tip="start"]::after {
+    left: 0;
+    transform: none;
+  }
+  .sd-btn--icon[aria-label][data-sd-tip="end"]::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
 }
 
 /* ── 손가락 기기 누름 범위(v0.14.0, DESIGN §9 「터치/클릭 타깃」) — 주 입력이 손가락인 기기(pointer: coarse)에서만.
@@ -1145,6 +1374,22 @@ fieldset.sd-fieldset > .sd-check {
 }
 .sd-layer--media::backdrop {
   background: color-mix(in srgb, var(--color-ink) 90%, transparent);
+}
+/* 바텀 시트(.sd-layer--sheet, v0.24.0) — 같은 층의 좁은 화면(48rem 미만) 배치. 화면 아래에 붙고 폭 100% · 위 변만 잉크 1px ·
+ * 최대 높이 85%(넘치면 안에서 스크롤 · vh 계열을 쓰지 않는다 — 키보드·주소창에 따라 흔들린다) · 아래 여백에 safe-area.
+ * 끌기 손잡이·끌어 닫기·움직임이 없다 — 닫기 단추와 층 공통 규칙(Esc·배경막·뒤로 가기)으로 닫는다. 넓은 화면에서는 아무것도 하지 않는다 */
+@media (width < 48rem) {
+  dialog.sd-layer--sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85%;
+    margin: 0;
+    border-width: 1px 0 0;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    overflow: auto;
+  }
 }
 
 /* ── 슬라이더(.sd-range, v0.7.0 — sidoyu.com .range-ink 를 옮김) — 트랙 = ink-faint 2px(v0.21.0 — 옛 값 line 은 구획 전용 색이라
@@ -1312,6 +1557,21 @@ fieldset.sd-fieldset > .sd-check {
   border-top: 1px solid var(--color-line);
   margin: 1.5rem 0;
 }
+/* 그림·캡션(v0.24.0) — 긴 글 안 <figure> 는 클래스 없이 캡션이 그림 아래 8px · 12/16 ink-faint(.sd-meta 와 같다) · 그림은 열 폭까지만 */
+:where(.sd-prose) :where(figure) {
+  margin: 0 0 0.75rem;
+}
+:where(.sd-prose) :where(figure img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:where(.sd-prose) :where(figcaption) {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-ink-faint);
+}
 /* 대화 글(.sd-prose--chat, v0.12.0) — .sd-prose 와 함께 붙인다. 대화의 답은 짧은 글이 이어지므로 줄간격 1.5(16px 에서 24) · 문단·목록·표 아래 8px.
  * 한국어는 낱말 단위로 줄을 바꾸고(keep-all) 한 줄에 들어가지 않는 긴 낱말·주소만 아무 곳에서나 끊는다(anywhere — 좁은 칸·표 넘침 방지).
  * 긴 글 줄간격 1.75 는 문서를 읽는 화면에만 둔다(DESIGN §4). 안쪽 규칙은 위 .sd-prose 규칙과 같은 우선순위 0 이고 뒤에 있어 이긴다 */
@@ -1329,4 +1589,20 @@ fieldset.sd-fieldset > .sd-check {
 }
 .sd-prose > :last-child {
   margin-bottom: 0;
+}
+
+/* ── 인쇄(v0.24.0) — 종이에 남지 않아야 하는 것만 치운다: 스켈레톤(불러오는 중 자리) · 열린 펼침 목록·메뉴·설명 상자.
+ * 숫자 배지는 배경을 끈 종이에서 흰 숫자가 사라지므로 잉크 테두리 + 잉크 숫자로 바꾼다 */
+@media print {
+  .sd-skeleton,
+  .sd-picker,
+  .sd-menu,
+  .sd-toggletip {
+    display: none;
+  }
+  .sd-count {
+    border-color: var(--color-ink);
+    background: transparent;
+    color: var(--color-ink);
+  }
 }
