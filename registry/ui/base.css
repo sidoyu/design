@@ -545,6 +545,11 @@ input[type="radio"]:focus-visible {
   gap: 0.5rem;
 }
 
+/* 목록 전체를 넘기는 줄만 목록 폭 안에서 가운데에 둔다(DESIGN §6 페이지 넘김). */
+.sd-actions.sd-pager {
+  justify-content: center;
+}
+
 /* ── 배지 — 분류 꼬리표 전용(상태를 말하지 않는다 — 상태는 .sd-status) */
 .sd-badge {
   display: inline-flex;
