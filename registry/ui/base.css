@@ -596,20 +596,22 @@ input.sd-field:is([type="date"], [type="time"], [type="datetime-local"], [type="
   }
 }
 /* 날짜·시각 칸 안에서 지금 고치는 구간(연·월·일·오전오후·시·분)의 바탕(v0.26.0) — 글자 선택(::selection)과 같은 브랜드 틴트 + 잉크 글자.
-   WebKit 만 이 규칙을 듣는다. Chromium 은 구간의 :focus 를 받지 않아 브라우저 기본색이 남고, Firefox 에는 구간 선택자가 없다(세 엔진 실측 2026-12-21).
+   화면에서만, 강제 색상 모드가 아닐 때만 건다. WebKit 만 이 규칙을 듣는다. Chromium 은 구간의 :focus 를 받지 않아 브라우저 기본색이 남고, Firefox 에는 구간 선택자가 없다(세 엔진 실측 2026-12-21).
    펼친 달력·시각 목록은 CSS 가 닿지 않아 브라우저 것 그대로다(DESIGN §1-8 · §6 「날짜·시간·숫자·제안」) */
-input.sd-field::-webkit-datetime-edit-year-field:focus,
-input.sd-field::-webkit-datetime-edit-month-field:focus,
-input.sd-field::-webkit-datetime-edit-day-field:focus,
-input.sd-field::-webkit-datetime-edit-hour-field:focus,
-input.sd-field::-webkit-datetime-edit-minute-field:focus,
-input.sd-field::-webkit-datetime-edit-second-field:focus,
-input.sd-field::-webkit-datetime-edit-meridiem-field:focus,
-input.sd-field::-webkit-datetime-edit-ampm-field:focus {
-  outline: none;
-  border-radius: 0;
-  background: var(--color-brand-selection);
-  color: var(--color-ink);
+@media screen and (forced-colors: none) {
+  input.sd-field::-webkit-datetime-edit-year-field:focus,
+  input.sd-field::-webkit-datetime-edit-month-field:focus,
+  input.sd-field::-webkit-datetime-edit-day-field:focus,
+  input.sd-field::-webkit-datetime-edit-hour-field:focus,
+  input.sd-field::-webkit-datetime-edit-minute-field:focus,
+  input.sd-field::-webkit-datetime-edit-second-field:focus,
+  input.sd-field::-webkit-datetime-edit-meridiem-field:focus,
+  input.sd-field::-webkit-datetime-edit-ampm-field:focus {
+    outline: none;
+    border-radius: 0;
+    background: var(--color-brand-selection);
+    color: var(--color-ink);
+  }
 }
 /* DESIGN §6 날짜·시각 배치. 한 줄에 들어가는지는 두 칸의 폭과 gap으로 결정한다. */
 .sd-date-time {
@@ -676,15 +678,25 @@ select.sd-field {
  * 흰 면 · 잉크 1px · 직각 · 그림자 없음 · 안쪽 4 · 항목 높이 40 · 14px · 지금 값 앞 맨 체크 + 굵게(DESIGN §1-8 · §6 폼 컨트롤).
  * 요소가 <select> 그대로라 방향키·글자로 찾기·폼 값·낭독 의미는 브라우저가 갖는다 — 소비처 스크립트가 없다.
  * 이 기능(appearance: base-select)을 모르는 브라우저는 @supports 를 통과하지 못해 지금처럼 운영체제 목록을 띄운다(대체 스크립트를 두지 않는다).
- * 강제 색상 모드는 위 규칙대로 브라우저 기본 모양이다. 여러 개 고르기(multiple)·펼쳐 둔 목록(size)은 대상이 아니다.
+ * 화면에서만, 강제 색상 모드가 아닐 때만 건다(체크박스와 같은 범위) — 강제 색상 모드와 인쇄는 위 규칙의 모양 그대로다.
+ * 여러 개 고르기(multiple)·size 를 적은 선택 상자는 이 펼친 목록 규칙에서 빠진다(닫힌 모양은 위 select.sd-field 규칙 그대로).
  * 배치 속성(.sd-picker 의 inset·overflow)은 함께 쓰지 않는다 — 브라우저가 자리와 스크롤을 정한다.
  * 닫힌 칸의 폭은 「지금 값」에 맞춰진다(가장 긴 선택지가 아니다) — 폭을 자동으로 두면 값마다 폭이 바뀌므로 소비처가 폭을 정한다(.sd-field 기본 = 100%).
  * 선택지에는 글자만 넣는다(그림·두 줄을 넣으면 모르는 브라우저에서 글자만 남는다) */
 @supports (appearance: base-select) {
-  @media (forced-colors: none) {
+  @media screen and (forced-colors: none) {
     select.sd-field:not([multiple]):not([size]),
     select.sd-field:not([multiple]):not([size])::picker(select) {
       appearance: base-select;
+    }
+    /* 닫힌 칸은 한 줄이다 — 값이 칸보다 길면 화살표 자리 앞에서 자른다(브라우저 기본 선택 상자와 같다).
+       이 선언이 없으면 값이 두 줄로 접혀 칸이 높아진다. 자르는 자리 = 안쪽 여백을 뺀 내용 칸(overflow-clip-margin) —
+       Chromium 은 여기서 글자를 자르고(말줄임표 없음), WebKit 은 말줄임표를 그린다(Chrome 159 · 시스템 WebKit 실측 2026-12-21) */
+    select.sd-field:not([multiple]):not([size]) {
+      overflow: clip;
+      overflow-clip-margin: content-box;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     /* 화살표는 위 그라데이션 화살표 하나만 쓴다 */
     select.sd-field:not([multiple]):not([size])::picker-icon {
