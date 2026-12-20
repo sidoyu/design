@@ -1,4 +1,4 @@
-// sidoyu-design v0.26.0 — 모양 정본 = base.css 의 sd-* 클래스 (이 줄은 빌드가 갱신)
+// sidoyu-design v0.27.0 — 모양 정본 = base.css 의 sd-* 클래스 (이 줄은 빌드가 갱신)
 "use client";
 
 import { useId } from "react";
@@ -11,7 +11,7 @@ import { cx } from "./cx";
  * 다른 주소로 이동 = 링크 · 같은 화면의 내용 구획 = 탭(role="tablist" + 방향키, 호출부 소유 — 모양은 같고 계약이 다르다).
  * 그룹 라벨 필수. hideLabel(화면에서만 숨김 · 화면낭독기에는 읽힌다)은 선택지 글자나 바로 앞 보이는 제목만으로 무엇을 고르는지 말할 수 있을 때만 쓰고,
  * 같은 화면에서 같은 낱말이 다른 역할(거르기와 기록 등)로 나오면 쓰지 않는다(v0.24.0).
- * 선택지는 7개 상한(5개를 넘거나 한 줄에 들어가지 않으면 select.sd-field·.sd-picker 를 먼저 검토한다).
+ * 선택지는 7개 상한(5개를 넘거나 한 줄에 들어가지 않으면 선택 상자(select.sd-field · 단추 모양 select.sd-btn)를 먼저 검토한다).
  */
 type SegmentedProps<T extends string> = {
   label: string;

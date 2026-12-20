@@ -60,7 +60,7 @@ input[type="range"] {
    기기마다 모양이 달라 직각 원칙(DESIGN §1-3-1) 밖이다(진행 막대 v0.16.0 과 같은 판단). 브라우저가 직접 그리는 부품이라
    위 「직각 강제」 규칙이 듣지 않는다 → 기본 모양을 끄고 다시 그린다.
    16px 네모 · 잉크 2px 테두리(입력 = 2px 잉크, DESIGN §6 Input 과 같은 신호) · 체크하면 잉크 면 + 흰 체크.
-   체크는 테두리로 그린다(펼침 목록 .sd-picker 의 체크와 같은 방식 — 글자 「✓」·그림 파일을 쓰지 않는다).
+   체크는 테두리로 그린다(선택 상자의 펼친 목록 체크와 같은 방식 — 글자 「✓」·그림 파일을 쓰지 않는다).
    바깥 여백은 브라우저 기본값을 그대로 둔다(글자와의 간격을 기본 여백에 기대던 소비처 화면이 붙지 않게).
    안쪽 여백은 0 으로 못 박는다 — 소비처의 입력 초기화나 .sd-field 의 여백이 네모를 넓히지 않게.
    라디오는 원형이 「하나만 고른다」는 기능 신호라 네이티브 그대로 둔다.
@@ -151,7 +151,7 @@ input[type="range"] {
    수치 span 에만 붙이면 막대는 부모의 잉크로 남는다. 변형은 color 하나만 바꾼다.
    밑줄(progress 의 아래 테두리)과 채움(값 가상 요소의 위 테두리)은 포개지 않고 맞붙인다 — 반투명 색은 두 겹이 겹친 줄만 진해진다(DESIGN §3).
    채움도 면이 아니라 테두리로 그린다 — 강제 색상 모드는 면의 색을 지우고 배경 인쇄를 끈 종이는 면을 빼지만, 테두리는 둘 다에서 남는다
-   (펼침 목록의 체크와 같은 방식). 그래서 브라우저 기본 막대로 되돌리는 블록을 두지 않는다.
+   (선택 상자의 펼친 목록 체크와 같은 방식). 그래서 브라우저 기본 막대로 되돌리는 블록을 두지 않는다.
    높이는 px 로 둔다 — 테두리 두 줄(1 + 3)의 합과 같아야 채움과 밑줄 사이가 벌어지지 않는다.
    값 없는 progress(끝을 모르는 진행)는 채움 없이 밑줄만 보이므로 쓰지 않는다 — 진행 중은 문구로 알린다(DESIGN §16-6).
    엔진별 가상 요소는 한 규칙에 묶지 않는다(모르는 선택자가 하나라도 있으면 규칙 전체가 버려진다).
@@ -656,53 +656,72 @@ textarea.sd-field {
   min-height: 7rem;
   resize: vertical;
 }
-select.sd-field {
+/* 선택 상자의 닫힌 모양 — 입력 칸(select.sd-field)과 단추 모양 선택 상자(select.sd-btn, v0.27.0 — DESIGN §6 「단추 모양 선택 상자」)가
+ * 같은 직각 화살표를 쓴다. 화살표는 글자색(currentColor)으로 그린다 — 칸은 잉크, 단추는 그 변형의 글자색.
+ * 단추 모양 선택 상자 = <select class="sd-btn sd-btn--ghost"> (+ --sm). 지금 값을 단추로 보이는 자리(입력창 · 도구 줄 · 목록 행)에 쓴다.
+ * 옛 값 선택 펼침 목록(.sd-picker, v0.8.0~v0.26.0)을 대신한다 — 요소가 <select> 라 여닫기·방향키·글자로 찾기·낭독을 브라우저가 갖고 소비처 스크립트가 없다 */
+select:is(.sd-field, .sd-btn) {
   appearance: none;
   padding-right: 2.25rem;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--color-ink) 50%),
-    linear-gradient(135deg, var(--color-ink) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position:
     calc(100% - 1.125rem) 55%,
     calc(100% - 0.75rem) 55%;
   background-size: 0.375rem 0.375rem;
   background-repeat: no-repeat;
 }
+/* 단추 모양 선택 상자 — 화살표를 단추의 좌우 여백(md 16 · sm 12)에 맞춘다. 글자와 화살표 사이 = 8(단추 안 간격) */
+select.sd-btn {
+  /* 값은 왼쪽부터 놓는다 — 소비처가 폭을 좁혀 값이 넘칠 때 앞 글자가 남는다(가운데 맞춤이면 양쪽이 잘린다) */
+  justify-content: flex-start;
+  background-position:
+    calc(100% - 1.375rem) 55%,
+    calc(100% - 1rem) 55%;
+}
+select.sd-btn--sm {
+  padding-right: 2rem;
+  background-position:
+    calc(100% - 1.125rem) 55%,
+    calc(100% - 0.75rem) 55%;
+}
 /* 강제 색상 모드는 그라데이션 배경을 지운다 → 네이티브 화살표로 되돌린다 */
 @media (forced-colors: active) {
-  select.sd-field {
+  select:is(.sd-field, .sd-btn) {
     appearance: auto;
   }
 }
-/* 선택 상자의 펼친 목록(v0.26.0) — <select> 를 그대로 둔 채 펼친 목록을 값 선택 펼침 목록(.sd-picker)과 같은 상자로 그린다:
+/* 선택 상자의 펼친 목록(v0.26.0 · 단추 모양 선택 상자도 같은 규칙, v0.27.0) — <select> 를 그대로 둔 채 펼친 목록을 직각 상자로 그린다:
  * 흰 면 · 잉크 1px · 직각 · 그림자 없음 · 안쪽 4 · 항목 높이 40 · 14px · 지금 값 앞 맨 체크 + 굵게(DESIGN §1-8 · §6 폼 컨트롤).
  * 요소가 <select> 그대로라 방향키·글자로 찾기·폼 값·낭독 의미는 브라우저가 갖는다 — 소비처 스크립트가 없다.
  * 이 기능(appearance: base-select)을 모르는 브라우저는 @supports 를 통과하지 못해 지금처럼 운영체제 목록을 띄운다(대체 스크립트를 두지 않는다).
  * 화면에서만, 강제 색상 모드가 아닐 때만 건다(체크박스와 같은 범위) — 강제 색상 모드와 인쇄는 위 규칙의 모양 그대로다.
  * 여러 개 고르기(multiple)·size 를 적은 선택 상자는 이 펼친 목록 규칙에서 빠진다(닫힌 모양은 위 select.sd-field 규칙 그대로).
- * 배치 속성(.sd-picker 의 inset·overflow)은 함께 쓰지 않는다 — 브라우저가 자리와 스크롤을 정한다.
+ * 배치 속성(inset·overflow)은 주지 않는다 — 브라우저가 자리와 스크롤을 정한다.
  * 닫힌 칸의 폭은 「지금 값」에 맞춰진다(가장 긴 선택지가 아니다) — 폭을 자동으로 두면 값마다 폭이 바뀌므로 소비처가 폭을 정한다(.sd-field 기본 = 100%).
+ * 단추 모양 선택 상자는 자동 폭 그대로 쓴다(단추처럼 지금 값에 맞는다 — 값이 바뀌면 폭도 바뀐다 · 모르는 브라우저는 가장 긴 선택지에 맞춘다).
  * 선택지에는 글자만 넣는다(그림·두 줄을 넣으면 모르는 브라우저에서 글자만 남는다) */
 @supports (appearance: base-select) {
   @media screen and (forced-colors: none) {
-    select.sd-field:not([multiple]):not([size]),
-    select.sd-field:not([multiple]):not([size])::picker(select) {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]),
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size])::picker(select) {
       appearance: base-select;
     }
     /* 닫힌 칸은 한 줄이다 — 값이 칸보다 길면 화살표 자리 앞에서 자른다(브라우저 기본 선택 상자와 같다).
        이 선언이 없으면 값이 두 줄로 접혀 칸이 높아진다. 자르는 자리 = 안쪽 여백을 뺀 내용 칸(overflow-clip-margin) —
        Chromium 은 여기서 글자를 자르고(말줄임표 없음), WebKit 은 말줄임표를 그린다(Chrome 159 · 시스템 WebKit 실측 2026-12-21) */
-    select.sd-field:not([multiple]):not([size]) {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) {
       overflow: clip;
       overflow-clip-margin: content-box;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
     /* 화살표는 위 그라데이션 화살표 하나만 쓴다 */
-    select.sd-field:not([multiple]):not([size])::picker-icon {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size])::picker-icon {
       display: none;
     }
-    select.sd-field:not([multiple]):not([size])::picker(select) {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size])::picker(select) {
       box-sizing: border-box;
       margin-block: 0.25rem;
       padding: 0.25rem;
@@ -712,7 +731,7 @@ select.sd-field {
       background: var(--color-surface);
       color: var(--color-ink);
     }
-    select.sd-field:not([multiple]):not([size]) option {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option {
       position: relative;
       align-items: center;
       min-height: 2.5rem;
@@ -727,14 +746,15 @@ select.sd-field {
       font-weight: 400;
       white-space: nowrap;
     }
-    /* 체크는 .sd-picker 와 같이 테두리로 그린다 — 브라우저 체크(::checkmark)는 숨긴다 */
-    select.sd-field:not([multiple]):not([size]) option::checkmark {
+    /* 체크는 테두리로 그린다(강제 색상이 아닌 화면에서만 이 규칙이 걸린다) — 브라우저 체크(::checkmark)는 숨긴다.
+       좌측선을 쓰지 않는다(작은 상자 안에서 스크롤 막대처럼 보였다 — 2026-11-02 실측). 선택지 글자에 「✓」를 넣지 않는다 */
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option::checkmark {
       display: none;
     }
-    select.sd-field:not([multiple]):not([size]) option:checked {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option:checked {
       font-weight: 500;
     }
-    select.sd-field:not([multiple]):not([size]) option:checked::before {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option:checked::before {
       content: "";
       position: absolute;
       left: 0.8125rem;
@@ -747,14 +767,14 @@ select.sd-field {
       transform: rotate(45deg);
     }
     /* 키보드로 옮긴 선택지 = 잉크 테 안쪽 2px(상자 가장자리에서 잘리지 않게 안쪽에 그린다) */
-    select.sd-field:not([multiple]):not([size]) option:focus-visible {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option:focus-visible {
       outline-color: var(--color-ink);
     }
-    select.sd-field:not([multiple]):not([size]) option:disabled {
+    select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option:disabled {
       opacity: 0.4;
     }
     @media (hover: hover) {
-      select.sd-field:not([multiple]):not([size]) option:not(:disabled):hover {
+      select:is(.sd-field, .sd-btn):not([multiple]):not([size]) option:not(:disabled):hover {
         background: var(--color-brand-hover);
       }
     }
@@ -1143,12 +1163,14 @@ pre.sd-code > code {
   }
 }
 
-/* ── 값 선택 펼침 목록(.sd-picker, v0.8.0) — 단추를 누르면 펼쳐지는 값 고르기 목록(예: 모델 선택).
- * 네이티브 popover(top layer)에 붙인다 — z-index 없이 위에 뜨고, 바깥 누름·Esc 로 닫힌다. 위치·최소 폭은 배치라 소비처 몫.
- * 항목 = .sd-list-item 단추 + aria-pressed(값 하나를 고르는 단추 묶음 — Segmented 와 같은 계약 · 방향키 없음).
- * 선택 = 글자 앞 잉크 체크 + 굵게. 좌측선을 쓰지 않는다(작은 상자 안에서 스크롤 막대처럼 보였다 — 2026-11-02 실측).
- * 체크는 테두리로 그린다(강제 색상 모드에서 시스템 색으로 남는다). 글자 「✓」를 넣지 않는다(항목 글자 = 값 이름) */
-.sd-picker,
+/* ── 동작 메뉴(.sd-menu, v0.24.0) — ⋯ 단추를 누르면 펼쳐지는 동작 목록(복사·이름 바꾸기·삭제 등). 누르면 일이 일어난다.
+ * 네이티브 popover(top layer)에 붙인다 — z-index 없이 위에 뜨고, 바깥 누름·Esc 로 닫힌다.
+ * 그릇 = 떠 있는 상자(아래 묶음 선언 — 설명 상자와 함께 쓴다): 흰 면 · 잉크 1px · 안쪽 4 · 그림자 없음(선택 상자의 펼친 목록과 같은 모양).
+ * 항목 = .sd-list-item 단추(주소로 가는 항목은 <a>) · 높이 40 · 14px · 한 줄.
+ * 선택·켜짐 표시가 없으므로 체크 자리를 두지 않는다(좌우 12). 묶음 사이 = <hr>(line 1px).
+ * 역할 = role="group" + aria-label(role="menu" 를 쓰지 않는다 — 방향키 계약 없이 Tab 으로 오간다 · DESIGN §6).
+ * 위치 = 여는 단추 바로 아래(네이티브 popovertarget 의 앵커 + CSS 앵커 위치) · 자리가 없으면 위·반대쪽으로 뒤집는다.
+ * 앵커 위치를 모르는 브라우저에서는 화면 가운데에 띄운다(아래 @supports) */
 .sd-menu,
 .sd-toggletip {
   box-sizing: border-box;
@@ -1160,39 +1182,6 @@ pre.sd-code > code {
   color: var(--color-ink);
   /* popover 기본값(auto)을 되돌린다 — 항목 포커스 링이 상자 가장자리에서 잘리지 않게. 공간이 모자랄 때만 소비처가 최대 높이와 함께 켠다 */
   overflow: visible;
-}
-.sd-picker .sd-list-item {
-  position: relative;
-  min-height: 2.5rem;
-  padding-left: 2rem;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-.sd-picker .sd-list-item[aria-pressed="true"] {
-  font-weight: 500;
-}
-.sd-picker .sd-list-item[aria-pressed="true"]::before {
-  content: "";
-  position: absolute;
-  left: 0.8125rem;
-  top: 50%;
-  width: 0.3125rem;
-  height: 0.6875rem;
-  margin-top: -0.4375rem;
-  border-right: 2px solid var(--color-ink);
-  border-bottom: 2px solid var(--color-ink);
-  transform: rotate(45deg);
-}
-
-/* ── 동작 메뉴(.sd-menu, v0.24.0) — ⋯ 단추를 누르면 펼쳐지는 동작 목록(복사·이름 바꾸기·삭제 등). 누르면 일이 일어난다.
- * 그릇 = 값 선택 펼침 목록과 같은 상자(위 묶음 선언). 항목 = .sd-list-item 단추(주소로 가는 항목은 <a>) · 높이 40 · 14px · 한 줄.
- * 선택·켜짐 표시가 없으므로 체크 자리를 두지 않는다(좌우 12). 묶음 사이 = <hr>(line 1px).
- * 역할 = role="group" + aria-label(role="menu" 를 쓰지 않는다 — 방향키 계약 없이 Tab 으로 오간다, .sd-picker 와 같다 · DESIGN §6).
- * 위치 = 여는 단추 바로 아래(네이티브 popovertarget 의 앵커 + CSS 앵커 위치) · 자리가 없으면 위·반대쪽으로 뒤집는다.
- * 앵커 위치를 모르는 브라우저에서는 화면 가운데에 띄운다(아래 @supports) */
-.sd-menu,
-.sd-toggletip {
   margin-block: 0.25rem;
   position-area: bottom span-right;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
@@ -1456,12 +1445,13 @@ figure > figcaption.sd-meta {
   .sd-list-item:hover {
     background: var(--color-brand-hover);
   }
+  /* 면 색만 바꾼다(background-color) — 줄임 속성으로 쓰면 단추 모양 선택 상자의 화살표(배경 그림)가 호버 때 지워진다(v0.27.0) */
   .sd-btn:hover {
-    background: color-mix(in srgb, var(--color-ink) 80%, transparent);
+    background-color: color-mix(in srgb, var(--color-ink) 80%, transparent);
   }
   .sd-btn--ghost:hover,
   .sd-btn--plain:hover {
-    background: var(--color-brand-hover);
+    background-color: var(--color-brand-hover);
   }
   /* 떠 있는 단추(v0.12.0)는 글 위에 있으므로 투명 틴트만 깔면 뒤 글이 비친다 → 흰 면 위에 같은 틴트를 한 겹 겹친 불투명 면.
    * linear-gradient 는 단색 한 겹을 겹치는 도형 기법이다(DESIGN §1-3-1 예외 — base.css 정본 안에만) */
@@ -1481,7 +1471,7 @@ figure > figcaption.sd-meta {
  * 포인터가 정밀한 기기에서만(손가락 기기의 ::after 는 위 누름 범위가 쓴다 — 미디어 조건이 겹치지 않는다).
  * 호버·키보드 포커스 때 바로 뜬다(지연·움직임 없음). 단추 아래 가장자리에 붙여 포인터를 툴팁 위로 옮겨도 유지된다(WCAG 1.4.13).
  * Esc 로 숨김 = 소비처 스크립트가 보이는 툴팁의 단추(포커스한 단추 · 포인터를 올린 단추)에 data-sd-tip-off 를 달고, 포인터가 떠나거나 포커스를 잃으면 뗀다.
- * 펼침을 연 단추(aria-expanded="true" — 메뉴·설명 상자·펼침 목록)는 툴팁을 보이지 않는다(열린 상자와 겹친다).
+ * 펼침을 연 단추(aria-expanded="true" — 메뉴·설명 상자)는 툴팁을 보이지 않는다(열린 상자와 겹친다).
  * 기본 = 단추 아래 가운데 · data-sd-tip 낱말(공백으로 조합) = start·end(왼쪽·오른쪽 끝 맞춤 — 화면 가장자리 단추) · up(단추 위 — 화면 아래 고정 줄의 단추).
  * 겹침 순서 20(건너뛰기 링크와 같다) */
 @media (hover: hover) and (pointer: fine) {
@@ -1530,7 +1520,10 @@ figure > figcaption.sd-meta {
  * 범위 = 작은 단추 40 · 제자리 확인 구획 안 단추 44 · 홀로 선 링크(.sd-target) 44. 요소가 이미 그보다 크면 그 축은 늘리지 않는다.
  * 위치 지정은 :where 로 우선순위 0 — 소비처가 이미 위치를 정한 요소(고정·절대)는 소비처 값이 이기고, 그때도 범위의 기준이 된다.
  * 범위는 요소 밖으로 나가므로 조상의 overflow: hidden 이 자른다(소비처 몫). 떠 있는 단추(--float)는 이미 44 라 대상이 아니다.
- * 나란한 작은 단추 묶음은 간격 12(넓힌 범위끼리 겹치지 않게) · 체크박스 줄은 실제 높이 44 */
+ * 나란한 작은 단추 묶음은 간격 12(넓힌 범위끼리 겹치지 않게) · 체크박스 줄은 실제 높이 44.
+ * 단추 모양 선택 상자(v0.27.0)는 보이는 크기가 바뀐다 — 높이 40 · 글자 16(md·sm 모두). <select> 는 ::after 로 범위를 넓힐 수 없고
+ * (Chrome 만 넓어진다 — WebKit·Firefox 실측 2026-12-21), 아이폰 Safari 는 16px 미만 입력칸에 포커스가 오면 화면을 확대한다(.sd-field 와 같은 이유 ·
+ * 선택 상자에서도 확대되는지는 실물 아이폰으로 재지 못해 안전한 쪽으로 정했다) */
 @media (pointer: coarse) {
   :where(.sd-btn--sm, .sd-target, .sd-callout--strong .sd-actions .sd-btn, .sd-callout--attention .sd-actions .sd-btn) {
     position: relative;
@@ -1558,6 +1551,11 @@ figure > figcaption.sd-meta {
   }
   .sd-check {
     min-height: 2.75rem;
+  }
+  select.sd-btn {
+    height: 2.5rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
   /* 이동 경로가 두 줄로 꺾이면 위아래 링크의 넓힌 범위(44)가 겹치지 않게 줄 사이 20(v0.24.0) */
   .sd-crumbs {
@@ -1807,11 +1805,10 @@ figure > figcaption.sd-meta {
   margin-bottom: 0;
 }
 
-/* ── 인쇄(v0.24.0) — 종이에 남지 않아야 하는 것만 치운다: 스켈레톤(불러오는 중 자리) · 열린 펼침 목록·메뉴·설명 상자.
+/* ── 인쇄(v0.24.0) — 종이에 남지 않아야 하는 것만 치운다: 스켈레톤(불러오는 중 자리) · 열린 메뉴·설명 상자.
  * 숫자 배지는 배경을 끈 종이에서 흰 숫자가 사라지므로 잉크 테두리 + 잉크 숫자로 바꾼다 */
 @media print {
   .sd-skeleton,
-  .sd-picker,
   .sd-menu,
   .sd-toggletip {
     display: none;
