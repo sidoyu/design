@@ -1521,9 +1521,9 @@ figure > figcaption.sd-meta {
  * 위치 지정은 :where 로 우선순위 0 — 소비처가 이미 위치를 정한 요소(고정·절대)는 소비처 값이 이기고, 그때도 범위의 기준이 된다.
  * 범위는 요소 밖으로 나가므로 조상의 overflow: hidden 이 자른다(소비처 몫). 떠 있는 단추(--float)는 이미 44 라 대상이 아니다.
  * 나란한 작은 단추 묶음은 간격 12(넓힌 범위끼리 겹치지 않게) · 체크박스 줄은 실제 높이 44.
- * 단추 모양 선택 상자(v0.27.0)는 보이는 크기가 바뀐다 — 높이 40 · 글자 16(md·sm 모두). <select> 는 ::after 로 범위를 넓힐 수 없고
- * (Chrome 만 넓어진다 — WebKit·Firefox 실측 2026-12-21), 아이폰 Safari 는 16px 미만 입력칸에 포커스가 오면 화면을 확대한다(.sd-field 와 같은 이유 ·
- * 선택 상자에서도 확대되는지는 실물 아이폰으로 재지 못해 안전한 쪽으로 정했다) */
+ * 단추 모양 선택 상자 sm(v0.27.0)도 보이는 크기는 그대로다(높이 32 · 글자 12). <select> 는 ::after 로 범위를 넓힐 수 없어
+ * (Chrome 만 넓어진다 — WebKit·Firefox 실측 2026-12-21) 위아래 투명 테두리(0.25rem — 기본 글자 크기에서 4)로 눌리는 범위를 40 으로 만든다(블록 끝의 규칙).
+ * 글자 12 는 실물 아이폰에서 눌러도 화면이 확대되지 않았다(소유자 실측 2026-12-21 — 입력칸 .sd-field 의 16 과 다르다) */
 @media (pointer: coarse) {
   :where(.sd-btn--sm, .sd-target, .sd-callout--strong .sd-actions .sd-btn, .sd-callout--attention .sd-actions .sd-btn) {
     position: relative;
@@ -1552,10 +1552,16 @@ figure > figcaption.sd-meta {
   .sd-check {
     min-height: 2.75rem;
   }
-  select.sd-btn {
-    height: 2.5rem;
-    font-size: 1rem;
-    line-height: 1.5rem;
+  /* 단추 모양 선택 상자 sm — 면은 안쪽(padding-box)에만 칠해 보이는 높이는 32 그대로이고, 위아래 투명 테두리까지 눌린다.
+   * 테두리는 rem 이다 — 기본 글자 크기를 키운 화면에서도 면 높이(2.5rem - 0.5rem)가 sm 단추(2rem)와 같다.
+   * 요소가 차지하는 높이는 40 이 된다(::after 범위와 달리 자리를 차지한다). md(40)는 넓히지 않는다.
+   * 강제 색상 모드는 투명 테두리를 시스템 색으로 그리므로 걸지 않는다(그 모드에서는 32 그대로) */
+  @media (forced-colors: none) {
+    select.sd-btn--sm {
+      height: 2.5rem;
+      border-block: 0.25rem solid transparent;
+      background-clip: padding-box;
+    }
   }
   /* 이동 경로가 두 줄로 꺾이면 위아래 링크의 넓힌 범위(44)가 겹치지 않게 줄 사이 20(v0.24.0) */
   .sd-crumbs {
