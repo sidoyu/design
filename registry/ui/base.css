@@ -595,6 +595,22 @@ input.sd-field:is([type="date"], [type="time"], [type="datetime-local"], [type="
     align-items: center;
   }
 }
+/* 날짜·시각 칸 안에서 지금 고치는 구간(연·월·일·오전오후·시·분)의 바탕(v0.26.0) — 글자 선택(::selection)과 같은 브랜드 틴트 + 잉크 글자.
+   WebKit 만 이 규칙을 듣는다. Chromium 은 구간의 :focus 를 받지 않아 브라우저 기본색이 남고, Firefox 에는 구간 선택자가 없다(세 엔진 실측 2026-12-21).
+   펼친 달력·시각 목록은 CSS 가 닿지 않아 브라우저 것 그대로다(DESIGN §1-8 · §6 「날짜·시간·숫자·제안」) */
+input.sd-field::-webkit-datetime-edit-year-field:focus,
+input.sd-field::-webkit-datetime-edit-month-field:focus,
+input.sd-field::-webkit-datetime-edit-day-field:focus,
+input.sd-field::-webkit-datetime-edit-hour-field:focus,
+input.sd-field::-webkit-datetime-edit-minute-field:focus,
+input.sd-field::-webkit-datetime-edit-second-field:focus,
+input.sd-field::-webkit-datetime-edit-meridiem-field:focus,
+input.sd-field::-webkit-datetime-edit-ampm-field:focus {
+  outline: none;
+  border-radius: 0;
+  background: var(--color-brand-selection);
+  color: var(--color-ink);
+}
 /* DESIGN §6 날짜·시각 배치. 한 줄에 들어가는지는 두 칸의 폭과 gap으로 결정한다. */
 .sd-date-time {
   display: flex;
@@ -654,6 +670,82 @@ select.sd-field {
 @media (forced-colors: active) {
   select.sd-field {
     appearance: auto;
+  }
+}
+/* 선택 상자의 펼친 목록(v0.26.0) — <select> 를 그대로 둔 채 펼친 목록을 값 선택 펼침 목록(.sd-picker)과 같은 상자로 그린다:
+ * 흰 면 · 잉크 1px · 직각 · 그림자 없음 · 안쪽 4 · 항목 높이 40 · 14px · 지금 값 앞 맨 체크 + 굵게(DESIGN §1-8 · §6 폼 컨트롤).
+ * 요소가 <select> 그대로라 방향키·글자로 찾기·폼 값·낭독 의미는 브라우저가 갖는다 — 소비처 스크립트가 없다.
+ * 이 기능(appearance: base-select)을 모르는 브라우저는 @supports 를 통과하지 못해 지금처럼 운영체제 목록을 띄운다(대체 스크립트를 두지 않는다).
+ * 강제 색상 모드는 위 규칙대로 브라우저 기본 모양이다. 여러 개 고르기(multiple)·펼쳐 둔 목록(size)은 대상이 아니다.
+ * 배치 속성(.sd-picker 의 inset·overflow)은 함께 쓰지 않는다 — 브라우저가 자리와 스크롤을 정한다.
+ * 닫힌 칸의 폭은 「지금 값」에 맞춰진다(가장 긴 선택지가 아니다) — 폭을 자동으로 두면 값마다 폭이 바뀌므로 소비처가 폭을 정한다(.sd-field 기본 = 100%).
+ * 선택지에는 글자만 넣는다(그림·두 줄을 넣으면 모르는 브라우저에서 글자만 남는다) */
+@supports (appearance: base-select) {
+  @media (forced-colors: none) {
+    select.sd-field:not([multiple]):not([size]),
+    select.sd-field:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+    /* 화살표는 위 그라데이션 화살표 하나만 쓴다 */
+    select.sd-field:not([multiple]):not([size])::picker-icon {
+      display: none;
+    }
+    select.sd-field:not([multiple]):not([size])::picker(select) {
+      box-sizing: border-box;
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      border: 1px solid var(--color-ink);
+      border-radius: 0;
+      box-shadow: none;
+      background: var(--color-surface);
+      color: var(--color-ink);
+    }
+    select.sd-field:not([multiple]):not([size]) option {
+      position: relative;
+      align-items: center;
+      min-height: 2.5rem;
+      padding: 0 0.75rem 0 2rem;
+      border-radius: 0;
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      background: transparent;
+      color: var(--color-ink);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    /* 체크는 .sd-picker 와 같이 테두리로 그린다 — 브라우저 체크(::checkmark)는 숨긴다 */
+    select.sd-field:not([multiple]):not([size]) option::checkmark {
+      display: none;
+    }
+    select.sd-field:not([multiple]):not([size]) option:checked {
+      font-weight: 500;
+    }
+    select.sd-field:not([multiple]):not([size]) option:checked::before {
+      content: "";
+      position: absolute;
+      left: 0.8125rem;
+      top: 50%;
+      width: 0.3125rem;
+      height: 0.6875rem;
+      margin-top: -0.4375rem;
+      border-right: 2px solid var(--color-ink);
+      border-bottom: 2px solid var(--color-ink);
+      transform: rotate(45deg);
+    }
+    /* 키보드로 옮긴 선택지 = 잉크 테 안쪽 2px(상자 가장자리에서 잘리지 않게 안쪽에 그린다) */
+    select.sd-field:not([multiple]):not([size]) option:focus-visible {
+      outline-color: var(--color-ink);
+    }
+    select.sd-field:not([multiple]):not([size]) option:disabled {
+      opacity: 0.4;
+    }
+    @media (hover: hover) {
+      select.sd-field:not([multiple]):not([size]) option:not(:disabled):hover {
+        background: var(--color-brand-hover);
+      }
+    }
   }
 }
 .sd-field:disabled {
@@ -1462,9 +1554,12 @@ figure > figcaption.sd-meta {
 }
 
 /* ── 떠 있는 층(.sd-layer, v0.7.0) — 서랍·패널·모달. 네이티브 <dialog> 에 붙이고 showModal() 로 연다.
- * 그림자 대신 사면 잉크 1px. 모달 dialog 는 top layer 라 z-index 가 필요 없다. 위치·폭·높이는 배치라 소비처 몫 */
+ * 그림자 대신 사면 잉크 1px. 모달 dialog 는 top layer 라 z-index 가 필요 없다. 위치·폭·높이는 배치라 소비처 몫.
+ * 위치를 정하지 않은 층은 화면 가운데에 뜬다(v0.26.0 — margin: auto 는 dialog 의 브라우저 기본값과 같다. 모든 요소의 여백을 0 으로
+ * 지우는 초기화(Tailwind 등)를 쓰는 소비처에서 층이 왼쪽 위에 붙던 것을 막는다. 서랍처럼 다른 자리에 두는 소비처는 여백을 덮어쓴다) */
 .sd-layer {
   box-sizing: border-box;
+  margin: auto;
   border: 1px solid var(--color-ink);
   padding: 1.5rem;
   background: var(--color-surface);
