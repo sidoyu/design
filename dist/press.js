@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from registry/ui/press.js — 손으로 편집하지 말 것. (sidoyu-design v0.29.0) */
+/* AUTO-GENERATED from registry/ui/press.js — 손으로 편집하지 말 것. (sidoyu-design v0.30.0) */
 /* 누름 표시(DESIGN §9-1) — 손가락이 닿은 조작 하나에 data-sd-press 를 붙였다 뗀다. 모양은 base.css 가 갖는다.
  * 보이는 반응만 맡는다: 실행(click)을 막거나 늦추지 않고, 마우스와 키보드는 건드리지 않는다.
  * 넣는 법 = 화면마다 한 번 <script src="…/press.js" defer>(여러 번 불러도 한 번만 건다).

@@ -1,19 +1,21 @@
-// sidoyu-design v0.29.0 — 모양 정본 = base.css 의 sd-* 클래스 (이 줄은 빌드가 갱신)
+// sidoyu-design v0.30.0 — 모양 정본 = base.css 의 sd-* 클래스 (이 줄은 빌드가 갱신)
 import Link from "next/link";
 import { cx } from "./cx";
 
 /**
  * 구획 블록(v0.4.0 — 박스 아님, 모양 = base.css .sd-block): 상단 헤어라인 룰 + 세로 패딩으로만 구획한다(gov.uk 문법).
  * href를 주면 전체가 링크가 되고 브랜드 호버 틴트+포커스 링이 붙는다(.sd-block-link).
- * 호버 틴트는 좌우 8px만 확장(v0.5.1) — 텍스트 기준선은 유지, gap-4 그리드에서 인접 카드와 안 겹치는 상한.
+ * 호버 틴트는 좌우 8px만 확장(v0.5.1) — 텍스트 기준선과 위쪽 선은 본문 폭에 두고(v0.30.0), gap-4 그리드에서 인접 카드와 안 겹치는 상한.
+ * 전체가 링크인 카드의 제목은 base.css 가 글자색 밑줄을 그린다(v0.30.0). 한 열로 쌓을 때는 카드 사이 간격을 두지 않는다(DESIGN §5).
+ * 제목 위 작은 라벨 자리(eyebrow)는 없앴다(v0.30.0, DESIGN §12) — 날짜·분류 같은 메타는 meta 로 제목 아래 한 줄에 둔다.
  * 인라인으로 구획 마크업을 복제하지 말 것 — 변형이 필요하면 이 컴포넌트를 확장한다.
  */
 type CardProps = {
   href?: string;
-  /** 카드 상단 소문자 라벨 (예: NEWSLETTER) */
-  eyebrow?: string;
   title?: string;
   description?: string;
+  /** 제목·설명 아래 메타 한 줄(날짜·분류 등 — .sd-meta) */
+  meta?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 };
@@ -34,12 +36,12 @@ function isAppRoute(href: string) {
   return !/\.[a-z0-9]+$/i.test(last);
 }
 
-export function Card({ href, eyebrow, title, description, className, children }: CardProps) {
+export function Card({ href, title, description, meta, className, children }: CardProps) {
   const inner = (
     <>
-      {eyebrow ? <p className="sd-eyebrow">{eyebrow}</p> : null}
-      {title ? <h2 className="sd-block-title mt-2">{title}</h2> : null}
+      {title ? <h2 className="sd-block-title">{title}</h2> : null}
       {description ? <p className="sd-block-desc mt-1">{description}</p> : null}
+      {meta ? <p className="sd-meta mt-2">{meta}</p> : null}
       {children}
     </>
   );
