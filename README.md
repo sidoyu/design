@@ -12,6 +12,7 @@ dist/                     ← 소비처는 이 폴더에서 복사 (첫 줄 버�
   tokens.css              ← Tailwind 4 @theme
   tokens.vars.css         ← 일반 CSS 용 :root 변수 (tokens.css 와 같은 이름·값)
   base.css                ← 모양 정본 sd-* 클래스 (registry/ui/base.css + 버전 도장)
+  press.js                ← 손가락 누름 표시 스크립트 (registry/ui/press.js + 버전 도장 · DESIGN §9-1)
   prose.css               ← Tailwind typography 소비처용 긴 글 글루 (버전 도장)
   design-check.sh         ← 금지 패턴 검사 (버전 도장 — 소비처에 복사)
   chart-palette.ts        ← 차트 전용 팔레트 (앱에 복사)
