@@ -1042,8 +1042,9 @@ select.sd-btn--sm {
 .sd-table tfoot .sd-num {
   font-family: var(--font-mono);
 }
-/* 옆으로 밀어 보는 표의 첫 칸(행 이름)은 낱말 단위로 접힌다(v0.30.0) — 한글은 글자마다 끊을 수 있어 칸이 한두 글자 폭까지 눌렸다 */
-.sd-table-wrap > .sd-table :is(th, td):first-child {
+/* 옆으로 밀어 보는 표의 첫 칸(행 이름)은 낱말 단위로 접힌다(v0.30.0) — 한글은 글자마다 끊을 수 있어 칸이 한두 글자 폭까지 눌렸다.
+ * 대화 글 안의 표는 뺀다 — 모델이 쓴 긴 경로·주소가 첫 칸에 오면 칸이 그 길이만큼 넓어져 나머지 칸을 밀어낸다(대화 글은 아무 곳에서나 끊는다) */
+.sd-table-wrap:not(.sd-prose--chat *, .sd-user-turn *) > .sd-table :is(th, td):first-child {
   word-break: keep-all;
   overflow-wrap: normal;
 }
